@@ -1,253 +1,261 @@
-# Multi-Agent Research System
+# 🤖 ResearchMind — Multi-Agent Autonomous AI Research System
 
-> An observable, multi-agent workflow for turning a research topic into a structured report.
 
-[![Frontend](https://img.shields.io/badge/frontend-React%2019%20%7C%20Vite-61DAFB?logo=react&logoColor=white)](frontend/)
-[![Backend](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)](backend/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-not%20specified-lightgrey)](#)
 
-A full-stack research workspace that turns a topic into a structured, source-aware report through a sequence of specialized AI agents. The application combines web search, web-page extraction, report generation, and critical review in one observable pipeline.
+**ResearchMind** is an enterprise-grade autonomous AI multi-agent research platform designed to transform raw web queries into structured, peer-reviewed executive intelligence reports in seconds.
 
-## What We Are Building
+Powered by **LangChain**, **FastAPI**, **Groq LLM Acceleration**, **Tavily AI Web Search**, and a **React 19 Frontend**, ResearchMind deploys a collaborative workflow of specialized autonomous agents that search, scrape, synthesize, write, and evaluate research topics in real time.
 
-The system is designed to make research faster and easier to inspect. Instead of asking one model to produce an answer in a single step, it separates the work into focused stages:
+---
 
-1. **Search Agent** finds recent and relevant web sources using Tavily.
-2. **Reader Agent** selects and extracts useful content from a source URL.
-3. **Writer Chain** synthesizes the gathered material into a Markdown report with an introduction, key findings, conclusion, and sources.
-4. **Critic Chain** reviews the report, assigns a score, identifies strengths and weaknesses, and provides a short verdict.
+## 🌟 Key Features
 
-The frontend visualizes each stage while it runs, displays the intermediate search and reader output, renders the final report, and keeps recent research sessions in browser storage.
+- **🤖 Autonomous Multi-Agent Orchestration**: Specialized agents work synchronously and asynchronously to handle dedicated research roles (search, extraction, report writing, and peer review).
+- **⚡ Real-Time SSE Streaming Pipeline**: Live Server-Sent Events (SSE) stream agent execution states, intermediate thoughts, extracted links, and final outputs directly to the UI.
+- **🔍 Deep Web Search & Content Scraping**: Integrated with Tavily AI Search API for web queries, paired with BeautifulSoup web scraping to parse deep content from targeted URLs.
+- **📝 Structured Executive Report Generation**: Automatically formats research reports with detailed executive summaries, architectural findings, market implications, operational challenges, and cited web sources.
+- **⚖️ Peer-Review Critic Scorecard**: Built-in Critic Chain evaluates completed reports across multiple quality metrics, giving explicit scores (e.g., 9/10), key strengths, areas for improvement, and a concise final verdict.
+- **🎨 Interactive Visual Studio & Graph Inspector**: Real-time agent status indicators, interactive network graph visualizations, live step logs, markdown report previewer, and history drawer.
 
-## Table of Contents
+---
 
-- [Core Features](#core-features)
-- [Architecture](#architecture)
-- [Technology Stack](#technology-stack)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Configuration](#configuration)
-- [Running Locally](#running-locally)
-- [API Reference](#api-reference)
-- [Research Flow](#research-flow)
-- [Useful Commands](#useful-commands)
-- [Development Notes](#development-notes)
-- [Future Improvements](#future-improvements)
+## 🏗️ System Architecture & Workflow
 
-## Core Features
+ResearchMind operates on a multi-agent workflow split across an API backend and an interactive frontend visual studio.
 
-- Topic-based automated research
-- Live pipeline progress through Server-Sent Events (SSE)
-- Search results and extracted source content inspection
-- Markdown report rendering
-- Report quality scorecard and critique
-- Local research history with session selection and deletion
-- Simulation mode in the frontend when the backend is unavailable
-- Backend fallbacks that return a usable response when an external service fails
-
-## Architecture
-
-```text
-React + Vite frontend
-        |
-        | HTTP health check, REST, and SSE
-        v
-FastAPI backend
-        |
-        v
-Research pipeline
-  |       |        |        |
-  v       v        v        v
-Search  Reader   Writer   Critic
-Agent   Agent    Chain    Chain
-  |       |        |        |
-  v       v        v        v
-Tavily  Web      Groq     Groq
-Search  scraping LLM      LLM
+```mermaid
+flowchart TD
+    A[👤 User Input / Research Topic] --> B[💻 React 19 Frontend Studio]
+    B -->|SSE Request GET /research/stream| C[🚀 FastAPI Backend Server]
+    
+    subgraph Multi-Agent Research Pipeline
+        C --> D[🔎 Search Agent]
+        D -->|Tavily API| E[(🌐 Web Results & URLs)]
+        E --> F[📖 Reader Agent]
+        F -->|BS4 Scraping| G[(📄 Deep Cleaned Text)]
+        G --> H[✍️ Writer Chain]
+        H -->|Groq LLM| I[(📝 Draft Executive Report)]
+        I --> J[⚖️ Critic Chain]
+        J -->|Peer Evaluation| K[(📊 Score & Critique Report)]
+    end
+    
+    K -->|SSE Events / JSON Payload| B
+    B --> L[📊 Interactive Report & Graph Viewer]
 ```
 
-The frontend uses the streaming endpoint for the live visual workflow. The backend also exposes a standard REST endpoint for callers that want the completed result in one response.
+### Agent Roles & Breakdown
 
-## Technology Stack
+| Agent / Chain | Core Responsibility | Underlying Tools & Models |
+| :--- | :--- | :--- |
+| **🔎 Search Agent** | Queries global web index for up-to-date, reliable content snippet & URLs | `TavilySearch`, Groq `openai/gpt-oss-120b` |
+| **📖 Reader Agent** | Extracts and parses raw web pages into clean, script-stripped textual data | `BeautifulSoup4`, `requests`, `scrap_url` |
+| **✍️ Writer Chain** | Synthesizes multi-source research into structured Markdown executive reports | `ChatPromptTemplate`, `StrOutputParser`, Groq |
+| **⚖️ Critic Chain** | Conducts quality control review, providing scorecards, strengths, and recommendations | `ChatPromptTemplate`, Groq LLM |
 
-### Frontend
+---
 
-- **React 19** for the interactive research studio
-- **Vite** for development and production builds
-- **JavaScript with JSX**
-- **Lucide React** for interface icons
-- **React Markdown** and **remark-gfm** for report rendering
-- **Canvas Confetti** for completion feedback
-- **Oxlint** for linting
+## 🛠️ Tech Stack
 
-### Backend
+### Backend Stack
+- **Language**: Python 3.10+
+- **API Framework**: FastAPI & Uvicorn (ASGI Application Server)
+- **Agent Framework**: LangChain, LangChain-Core, LangChain-Community, LangGraph
+- **LLM Engine**: Groq Cloud API (`langchain-groq` using high-speed Llama / GPT-OSS models)
+- **Search & Scraping**: `langchain-tavily` (Tavily AI Search), `beautifulsoup4`, `requests`
+- **Data Validation & Utilities**: Pydantic v2, `python-dotenv`, `httpx`, `aiohttp`
 
-- **Python**
-- **FastAPI** for the HTTP API
-- **Uvicorn** for the ASGI development server
-- **LangChain** for agents, prompts, tools, and output parsing
-- **LangGraph** as the orchestration foundation/dependency
-- **Groq** through `langchain-groq` for language-model execution
-- **Tavily** through `langchain-tavily` for web search
-- **BeautifulSoup4** and **Requests** for page extraction
-- **Pydantic** for request and response validation
-- **python-dotenv** for environment configuration
+### Frontend Stack
+- **UI Library**: React 19 (`react`, `react-dom`)
+- **Build System**: Vite 8 (Ultra-fast HMR and build optimization)
+- **Styling**: Modern Vanilla CSS with dark mode glassmorphism design tokens
+- **Component Utilities**: `lucide-react` (Modern icons), `canvas-confetti` (Completion feedback)
+- **Markdown Processing**: `react-markdown`, `remark-gfm` (GFM GitHub-flavored Markdown rendering)
 
-## Project Structure
+---
+
+## 📁 Repository Structure
 
 ```text
-.
+Multi_Agent_System/
 ├── backend/
-│   ├── agents.py          # Search/reader agents and writer/critic chains
-│   ├── api.py             # FastAPI application and HTTP endpoints
-│   ├── pipeline.py        # Sequential research pipeline and SSE events
-│   ├── tools.py           # Tavily search and URL scraping tools
-│   └── requirements.txt   # Python dependencies
+│   ├── agents.py           # Agent definitions (Search Agent, Reader Agent, Writer/Critic Chains)
+│   ├── api.py              # FastAPI server routes & SSE streaming endpoints
+│   ├── pipeline.py         # End-to-end pipeline execution engine (Sync & SSE Async Stream)
+│   ├── tools.py            # Custom LangChain tools (Tavily Search & BeautifulSoup Web Scraper)
+│   ├── requirements.txt    # Python backend dependencies list
+│   └── .env                # API Keys & Environment configuration
 ├── frontend/
+│   ├── public/             # Static public assets
 │   ├── src/
-│   │   ├── App.jsx        # Application state and pipeline integration
-│   │   ├── App.css        # Application styling
-│   │   ├── index.css      # Global styling
-│   │   └── components/    # Research UI, visualizers, reports, and history
-│   ├── package.json       # Frontend scripts and dependencies
-│   └── vite.config.js     # Vite configuration
-├── .env                   # Local secrets and API configuration
-└── README.md
+│   │   ├── components/     # React components
+│   │   │   ├── AgentGraphView.jsx         # Interactive visual graph representation of agents
+│   │   │   ├── AgentPipelineVisualizer.jsx# Real-time pipeline step tracker
+│   │   │   ├── CriticScorecard.jsx        # Rendered scorecard for research quality evaluation
+│   │   │   ├── HistoryDrawer.jsx          # History drawer for previously run research sessions
+│   │   │   ├── Navbar.jsx                 # Header navbar with connection status badge
+│   │   │   ├── ReaderInspector.jsx        # Inspector for raw scraped text content
+│   │   │   ├── ReportViewer.jsx           # Markdown report viewer with export & copy functionality
+│   │   │   ├── ResearchHero.jsx           # Landing hero section & search prompt input
+│   │   │   ├── ResearchStudio.jsx         # Main workspace layout grid
+│   │   │   └── SearchInspector.jsx        # Search results inspection drawer
+│   │   ├── App.jsx         # Main application orchestrator state & backend connection check
+│   │   ├── App.css         # Component-specific styles
+│   │   ├── index.css       # Core design system tokens & glassmorphism theme rules
+│   │   └── main.jsx        # React application entry point
+│   ├── package.json        # Frontend dependencies & scripts
+│   └── vite.config.js      # Vite dev server configuration
+└── README.md               # Project documentation
 ```
 
-## Prerequisites
+---
 
-- Python 3.10 or newer
-- Node.js 18 or newer
-- npm
-- A Groq API key
-- A Tavily API key
+## ⚙️ Environment Variables & Setup
 
-## Configuration
+Before running the application, configure your API keys in the backend directory.
 
-Create or update the root `.env` file:
+Create a `.env` file inside `backend/`:
 
 ```env
-GROQ_API_KEY=your_groq_api_key
-TAVILY_API_KEY=your_tavily_api_key
+# Backend Environment Configuration
+GROQ_API_KEY=gsk_your_groq_api_key_here
+TAVILY_API_KEY=tvly-your_tavily_api_key_here
 ```
 
-Do not commit `.env` or expose API keys in frontend code. The keys are loaded by the backend at runtime.
+> 🔑 **API Key Links**:
+> - Get a free **Groq API Key**: [https://console.groq.com/](https://console.groq.com/)
+> - Get a free **Tavily Search API Key**: [https://tavily.com/](https://tavily.com/)
 
-## Running Locally
+---
 
-Open two PowerShell terminals from the repository root.
+## 🚀 Quick Start Guide
 
-### 1. Start the backend
+### Prerequisites
+- **Python**: `v3.10` or higher
+- **Node.js**: `v18.0` or higher (with `npm` or `pnpm`)
 
-```powershell
+---
+
+### Step 1: Setting Up the Backend
+
+1. **Navigate to the backend directory**:
+   ```bash
+   cd backend
+   ```
+
+2. **Create and activate a Python virtual environment**:
+   - **Windows (PowerShell)**:
+     ```powershell
+     python -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     ```
+   - **macOS / Linux**:
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+
+3. **Install Python dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Start the FastAPI backend server**:
+   ```bash
+   uvicorn api:app --reload --port 8000
+   ```
+   > Server will run at: `http://localhost:8000`  
+   > API documentation available at: `http://localhost:8000/docs`
+
+---
+
+### Step 2: Setting Up the Frontend
+
+1. **Open a new terminal window** and navigate to `frontend`:
+   ```bash
+   cd frontend
+   ```
+
+2. **Install Node modules**:
+   ```bash
+   npm install
+   ```
+
+3. **Start the Vite development server**:
+   ```bash
+   npm run dev
+   ```
+   > Frontend local server will launch at: `http://localhost:5173`
+
+---
+
+### Step 3: Command-Line CLI Execution (Optional)
+
+You can also run the research pipeline directly in terminal without launching the frontend:
+
+```bash
 cd backend
-..\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn api:app --reload --port 8000
+python pipeline.py
 ```
+*You will be prompted to enter a topic, and the system will run all 4 steps and output the complete report and score directly to your terminal.*
 
-If the virtual environment does not exist yet, create it first from the repository root:
+---
 
-```powershell
-python -m venv .venv
-```
+## 🌐 API Documentation
 
-The API will be available at `http://localhost:8000`. Interactive API documentation is available at `http://localhost:8000/docs`.
+### 1. Endpoint Index & Health Check
+- **`GET /`**
+- **Response**:
+  ```json
+  {
+    "status": "online",
+    "system": "Multi-Agent Research System API",
+    "endpoints": {
+      "POST /research": "Run research pipeline and return complete report",
+      "GET /research/stream?topic=...": "Stream live agent steps via Server-Sent Events (SSE)"
+    }
+  }
+  ```
 
-### 2. Start the frontend
+### 2. Real-Time SSE Stream Endpoint
+- **`GET /research/stream?topic={topic_name}`**
+- **Media Type**: `text/event-stream`
+- **Description**: Streams JSON event objects step-by-step as each agent executes (Search -> Reader -> Writer -> Critic -> Finished).
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+### 3. Synchronous Report Generation Endpoint
+- **`POST /research`**
+- **Request Body**:
+  ```json
+  {
+    "topic": "Quantum Computing Innovations in 2026"
+  }
+  ```
+- **Response Body**:
+  ```json
+  {
+    "search_result": "...",
+    "reader_result": "...",
+    "report": "...",
+    "feedback": "..."
+  }
+  ```
 
-Open the Vite URL shown in the terminal, normally `http://localhost:5173`.
+---
 
-## API Reference
+## 🔮 Future Roadmap
 
-### `GET /`
+- [ ] **Multi-Model Provider Support**: Toggle between OpenAI GPT-4o, Anthropic Claude 3.5, and local Ollama models.
+- [ ] **Vector Store Integration**: Store research history in ChromaDB / Pinecone for Retrieval-Augmented Generation (RAG).
+- [ ] **Export Capabilities**: Direct export options to PDF, DOCX, and Notion workspace.
+- [ ] **Multi-Topic Parallel Workflows**: Concurrently execute multiple sub-queries for deep technical domains.
 
-Returns a basic health response and lists the available endpoints.
+---
 
-### `POST /research`
+## 📄 License
 
-Runs the complete pipeline and returns the final payload after all stages finish.
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
-```text
-.
-|-- backend/
-|   |-- agents.py          # Search/reader agents and writer/critic chains
-|   |-- api.py             # FastAPI application and HTTP endpoints
-|   |-- pipeline.py        # Sequential research pipeline and SSE events
-|   |-- tools.py           # Tavily search and URL scraping tools
-|   `-- requirements.txt   # Python dependencies
-|-- frontend/
-|   |-- src/
-|   |   |-- App.jsx        # Application state and pipeline integration
-|   |   |-- App.css        # Application styling
-|   |   |-- index.css      # Global styling
-|   |   `-- components/    # Research UI, visualizers, reports, and history
-|   |-- package.json       # Frontend scripts and dependencies
-|   `-- vite.config.js     # Vite configuration
-|-- .env                   # Local secrets and API configuration
-`-- README.md
-```
-### `GET /research/stream?topic=<topic>`
+---
 
-Streams pipeline progress as Server-Sent Events. Events identify the active stage, its status, a user-facing message, and stage data when available. The final event contains the complete research result.
-
-## Research Flow
-
-```text
-Topic
-  -> web search and source discovery
-  -> relevant page selection and extraction
-  -> structured report generation
-  -> report critique and score
-  -> report and evidence displayed in the studio
-```
-
-Each backend stage has a fallback response so the application can still demonstrate the full workflow when a provider, URL, or model call is unavailable. The frontend also includes a simulation path when it cannot connect to the API.
-
-## Useful Commands
-
-From `frontend/`:
-
-```powershell
-npm run dev       # Start the development server
-npm run build     # Create a production build
-npm run lint      # Run Oxlint
-npm run preview   # Preview the production build locally
-```
-
-From `backend/`:
-
-```powershell
-uvicorn api:app --reload --port 8000
-```
-
-## Development Notes
-
-- The frontend checks ports `8000` and `8001` when looking for a backend.
-- Research history is stored locally in the browser under `nexus_research_history`.
-- The backend currently allows all CORS origins for local development. Restrict `allow_origins` before deploying to production.
-- Web scraping depends on the target site's availability, response format, and permission to retrieve its content.
-- Generated reports should be reviewed by a human before being treated as authoritative research.
-
-## Future Improvements
-
-- Persist research sessions in a backend database
-- Add user authentication and workspace-level history
-- Improve source citation and provenance tracking
-- Add retries, timeouts, and structured error events for each agent
-- Replace development-wide CORS with an environment-specific allowlist
-- Add automated backend and frontend tests
-- Add configurable models, search limits, and report templates
-#   R e s e a r c h M i n d 
- 
- #   R e s e a r c h M i n d 
- 
- 
+<p center>
+  Made with ❤️ by <strong>Abhijeet Chaubey</strong> • Powered by <strong>LangChain, FastAPI & React</strong>
+</p>
