@@ -248,14 +248,9 @@ python pipeline.py
 - [ ] **Export Capabilities**: Direct export options to PDF, DOCX, and Notion workspace.
 - [ ] **Multi-Topic Parallel Workflows**: Concurrently execute multiple sub-queries for deep technical domains.
 
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
 <p center>
-  Made with ❤️ by <strong>Abhijeet Chaubey</strong> • Powered by <strong>LangChain, FastAPI & React</strong>
+  Made by <strong>Sheetal Bijalwan</strong> • Powered by <strong>LangChain, FastAPI & React</strong>
 </p>
